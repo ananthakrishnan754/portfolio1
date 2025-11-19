@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ananthakrishnan S | Electronics & Robotics Engineer</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+            mono: ['Space Grotesk', 'monospace'],
+          },
+          colors: {
+            dark: {
+              bg: '#0a0a0a',
+              card: 'rgba(20, 20, 20, 0.7)',
+              accent: '#00f2ff', // Cyan/Neon Blue
+              text: '#ffffff'
+            },
+            light: {
+              bg: '#f3f4f6',
+              card: 'rgba(255, 255, 255, 0.8)',
+              accent: '#0051ff', // Deep Blue
+              text: '#1f2937'
+            }
+          },
+          backgroundImage: {
+            'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Styles & Glassmorphism */
+    body {
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .glass-panel {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .dark .glass-panel {
+      background: rgba(20, 20, 20, 0.6);
+      border-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .light .glass-panel {
+      background: rgba(255, 255, 255, 0.7);
+      border-color: rgba(0, 0, 0, 0.05);
+    }
+
+    /* Neon Glow Effects */
+    .glow-text {
+      text-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
+    }
+
+    .light .glow-text {
+      text-shadow: 0 0 10px rgba(0, 81, 255, 0.3);
+    }
+
+    .glow-border {
+      box-shadow: 0 0 15px rgba(0, 242, 255, 0.3);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #4b5563;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00f2ff;
+    }
+
+    /* Canvas Background */
+    #canvas-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Photo Shape */
+    .profile-blob {
+      border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+      animation: blob-pulse 8s ease-in-out infinite;
+      transition: all 0.5s ease;
+    }
+
+    @keyframes blob-pulse {
+      0% {
+        border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+      }
+
+      50% {
+        border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
+      }
+
+      100% {
+        border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+      }
+    }
+
+    /* Card Hover Tilt */
+    .hover-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .hover-card:hover {
+      transform: translateY(-5px) scale(1.02);
+    }
+
+    .dark .hover-card:hover {
+      box-shadow: 0 10px 30px -10px rgba(0, 242, 255, 0.2);
+    }
+
+    .light .hover-card:hover {
+      box-shadow: 0 10px 30px -10px rgba(0, 81, 255, 0.2);
+    }
+
+    /* Mobile Menu Transition */
+    #mobile-menu {
+      transition: transform 0.3s ease-in-out;
+      transform: translateX(100%);
+    }
+
+    #mobile-menu.open {
+      transform: translateX(0);
+    }
+  </style>
+</head>
+
+<body
+  class="bg-dark-bg text-dark-text dark:bg-[#0a0a0a] dark:text-white light:bg-gray-100 light:text-gray-900 transition-colors duration-300 overflow-x-hidden">
+
+  <!-- Background Canvas -->
+  <canvas id="canvas-container"></canvas>
+
+  <!-- Navbar -->
+  <nav id="navbar"
+    class="fixed top-0 w-full md:w-[90%] md:max-w-5xl md:left-1/2 md:-translate-x-1/2 md:top-6 z-50 transition-all duration-300 py-4 md:rounded-full md:border md:border-white/10 md:backdrop-blur-xl md:bg-white/5 shadow-lg">
+    <div class="max-w-7xl mx-auto px-6 md:px-8 flex justify-between items-center">
+      <!-- Logo -->
+      <a href="#" class="text-xl md:text-2xl font-bold font-mono tracking-tight group whitespace-nowrap">
+        Ananthakrishnan S
+      </a>
+
+      <!-- Desktop Menu -->
+      <div class="hidden md:flex items-center space-x-8 font-mono text-sm">
+        <a href="#home" class="hover:text-light-accent dark:hover:text-dark-accent transition-colors">HOME</a>
+        <a href="#about" class="hover:text-light-accent dark:hover:text-dark-accent transition-colors">ABOUT</a>
+        <a href="#experience"
+          class="hover:text-light-accent dark:hover:text-dark-accent transition-colors">EXPERIENCE</a>
+        <a href="#projects" class="hover:text-light-accent dark:hover:text-dark-accent transition-colors">PROJECTS</a>
+        <a href="#contact" class="hover:text-light-accent dark:hover:text-dark-accent transition-colors">CONTACT</a>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="p-2 rounded-full glass-panel hover:scale-110 transition-transform"
+          aria-label="Toggle Theme">
+          <i class="fas fa-moon text-dark-accent hidden dark:block"></i>
+          <i class="fas fa-sun text-yellow-500 block dark:hidden"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button id="menu-btn" class="md:hidden text-2xl focus:outline-none">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu Overlay -->
+  <div id="mobile-menu"
+    class="fixed inset-0 z-40 bg-white dark:bg-black flex flex-col items-center justify-center space-y-8 text-2xl font-mono md:hidden">
+    <button id="close-menu" class="absolute top-6 right-6 text-3xl">
+      <i class="fas fa-times"></i>
+    </button>
+    <a href="#home" class="mobile-link hover:text-light-accent dark:hover:text-dark-accent">HOME</a>
+    <a href="#about" class="mobile-link hover:text-light-accent dark:hover:text-dark-accent">ABOUT</a>
+    <a href="#experience" class="mobile-link hover:text-light-accent dark:hover:text-dark-accent">EXPERIENCE</a>
+    <a href="#projects" class="mobile-link hover:text-light-accent dark:hover:text-dark-accent">PROJECTS</a>
+    <a href="#contact" class="mobile-link hover:text-light-accent dark:hover:text-dark-accent">CONTACT</a>
+    <!-- Mobile Theme Toggle -->
+    <button id="mobile-theme-toggle" class="mt-4 p-3 rounded-full border border-gray-300 dark:border-gray-700">
+      <i class="fas fa-moon text-dark-accent hidden dark:block"></i>
+      <i class="fas fa-sun text-yellow-500 block dark:hidden"></i>
+    </button>
+  </div>
+
+  <!-- Hero Section -->
+  <section id="home" class="min-h-screen flex items-center justify-center relative pt-20">
+    <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+      <div class="order-2 md:order-1 space-y-6">
+        <div class="overflow-hidden">
+          <h2 class="text-xl md:text-2xl font-mono text-light-accent dark:text-dark-accent reveal-text">Hi, I'm</h2>
+        </div>
+        <div class="overflow-hidden">
+          <h1 class="text-4xl md:text-6xl font-bold tracking-tight reveal-text whitespace-nowrap">
+            Ananthakrishnan S
+          </h1>
+        </div>
+        <div class="overflow-hidden">
+          <p class="text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-lg reveal-text">
+            Electronics & Robotics Engineer — building IoT, embedded systems and autonomous robots. I design end-to-end
+            solutions from hardware to cloud.
+          </p>
+        </div>
+        <div class="flex space-x-4 pt-4 reveal-text">
+          <a href="#projects"
+            class="px-8 py-3 bg-light-accent dark:bg-dark-accent text-white dark:text-black font-bold rounded-lg hover:opacity-90 transition-opacity shadow-lg shadow-blue-500/30">
+            View Work
+          </a>
+          <a href="#contact"
+            class="px-8 py-3 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">
+            Contact Me
+          </a>
+        </div>
+      </div>
+      <div class="order-1 md:order-2 flex justify-center relative">
+        <div class="relative w-72 h-72 md:w-96 md:h-96">
+          <div
+            class="absolute inset-0 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full blur-3xl opacity-20 animate-pulse">
+          </div>
+          <img src="your-photo.jpg" alt="Ananthakrishnan S"
+            class="relative w-full h-full object-cover profile-blob border-4 border-white/10 shadow-2xl grayscale hover:grayscale-0 transition-all duration-500">
+
+          <!-- Floating Tech Elements -->
+          <div class="absolute -top-4 -right-4 p-3 glass-panel rounded-xl animate-bounce delay-100">
+            <i class="fas fa-microchip text-2xl text-light-accent dark:text-dark-accent"></i>
+          </div>
+          <div class="absolute bottom-8 -left-8 p-3 glass-panel rounded-xl animate-bounce delay-300">
+            <i class="fas fa-robot text-2xl text-light-accent dark:text-dark-accent"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
+      <i class="fas fa-chevron-down text-2xl text-gray-400"></i>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="py-20 relative">
+    <div class="max-w-4xl mx-auto px-6">
+      <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center section-title">
+        <span class="border-b-4 border-light-accent dark:border-dark-accent pb-2">About Me</span>
+      </h2>
+
+      <div class="glass-panel p-8 md:p-12 rounded-2xl hover-card">
+        <p class="text-lg leading-relaxed mb-6">
+          Hello! I'm Ananthakrishnan, an engineering student driven by a deep curiosity for <span
+            class="text-light-accent dark:text-dark-accent font-semibold">robotics, embedded systems, and IoT</span>. I
+          thrive on the hands-on challenge of building things from the ground up, from initial circuit design and
+          prototyping to complex sensor integration and hardware-software co-design.
+        </p>
+        <p class="text-lg leading-relaxed">
+          My work is focused on creating end-to-end solutions that solve real-world problems. Beyond my technical
+          projects, I believe in community and leadership. As <span
+            class="text-light-accent dark:text-dark-accent font-semibold">Secretary of the IEEE Student Branch</span>
+          and Team Lead for my college's E-Cell, I've had the privilege of organizing technical workshops and fostering
+          a culture of innovation on campus.
+        </p>
+
+        <div class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+          <div class="p-4 bg-gray-50 dark:bg-white/5 rounded-lg">
+            <i class="fas fa-code text-2xl mb-2 text-light-accent dark:text-dark-accent"></i>
+            <div class="font-mono text-sm">Embedded C</div>
+          </div>
+          <div class="p-4 bg-gray-50 dark:bg-white/5 rounded-lg">
+            <i class="fab fa-python text-2xl mb-2 text-light-accent dark:text-dark-accent"></i>
+            <div class="font-mono text-sm">Python/ROS</div>
+          </div>
+          <div class="p-4 bg-gray-50 dark:bg-white/5 rounded-lg">
+            <i class="fas fa-network-wired text-2xl mb-2 text-light-accent dark:text-dark-accent"></i>
+            <div class="font-mono text-sm">IoT/Cloud</div>
+          </div>
+          <div class="p-4 bg-gray-50 dark:bg-white/5 rounded-lg">
+            <i class="fas fa-cogs text-2xl mb-2 text-light-accent dark:text-dark-accent"></i>
+            <div class="font-mono text-sm">Robotics</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Experience Section -->
+  <section id="experience" class="py-20">
+    <div class="max-w-6xl mx-auto px-6">
+      <h2 class="text-3xl md:text-4xl font-bold mb-16 text-center section-title">
+        <span class="border-b-4 border-light-accent dark:border-dark-accent pb-2">Experience</span>
+      </h2>
+
+      <div class="grid md:grid-cols-3 gap-8" id="experience-grid">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects Section -->
+  <section id="projects" class="py-20 bg-gray-50 dark:bg-white/5">
+    <div class="max-w-6xl mx-auto px-6">
+      <h2 class="text-3xl md:text-4xl font-bold mb-16 text-center section-title">
+        <span class="border-b-4 border-light-accent dark:border-dark-accent pb-2">Selected Projects</span>
+      </h2>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="projects-grid">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="py-20">
+    <div class="max-w-4xl mx-auto px-6 text-center">
+      <h2 class="text-3xl md:text-4xl font-bold mb-8 section-title">Let's Build Something Amazing</h2>
+      <p class="text-xl text-gray-600 dark:text-gray-400 mb-12">
+        I'm always open to discussing new projects, creative ideas, or opportunities.
+      </p>
+
+      <div class="flex flex-wrap justify-center gap-6">
+        <a href="mailto:krishnananantha754@gmail.com"
+          class="glass-panel px-8 py-4 rounded-full flex items-center gap-3 hover:bg-light-accent hover:text-white dark:hover:bg-dark-accent dark:hover:text-black transition-all group">
+          <i class="fas fa-envelope text-xl group-hover:animate-bounce"></i>
+          <span>Email Me</span>
+        </a>
+        <a href="https://www.linkedin.com/in/ananthakrishnan754/" target="_blank"
+          class="glass-panel px-8 py-4 rounded-full flex items-center gap-3 hover:bg-[#0077b5] hover:text-white transition-all">
+          <i class="fab fa-linkedin text-xl"></i>
+          <span>LinkedIn</span>
+        </a>
+        <a href="https://github.com/ananthakrishnan754" target="_blank"
+          class="glass-panel px-8 py-4 rounded-full flex items-center gap-3 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">
+          <i class="fab fa-github text-xl"></i>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-8 text-center text-sm text-gray-500 dark:text-gray-500">
+    <p>&copy; 2025 Ananthakrishnan S. Designed & Engineered with <i class="fas fa-heart text-red-500"></i></p>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // ================= DATA =================
+    const experiences = [
+      {
+        role: "ATL Tinkering Lab Instructor",
+        company: "Jawahar Navodoya Vidyalaya",
+        date: "Nov 2025 – Present",
+        desc: "Mentoring young innovators in IoT, robotics, and design thinking. Facilitating hands-on sessions at the school-level innovation lab.",
+        icon: "fa-chalkboard-teacher"
+      },
+      {
+        role: "Secretary",
+        company: "IEEE Student Branch",
+        date: "2024 – Present",
+        desc: "Organizing technical workshops for 80+ members. Managing official communications and committee collaboration.",
+        icon: "fa-users"
+      },
+      {
+        role: "Team Lead",
+        company: "Entrepreneurship Cell (E-Cell)",
+        date: "2023 – Present",
+        desc: "Leading a team to foster innovation by organizing campus startup events, workshops, and guest lectures.",
+        icon: "fa-lightbulb"
+      }
+    ];
+
+    const projects = [
+      {
+        title: "MemoryCare - AI Spectacles",
+        desc: "Smart spectacles for Alzheimer’s patients using ESP32-CAM and Flask for real-time facial recognition.",
+        tech: ["ESP32", "Python", "AI"],
+        icon: "fa-glasses"
+      },
+      {
+        title: "Warehouse Drone",
+        desc: "ROS 2 simulation for drone navigation and 2D mapping in Turtlesim. e-Yantra 2024-25 Finalist.",
+        tech: ["ROS 2", "OpenCV", "Python"],
+        icon: "fa-plane"
+      },
+      {
+        title: "Seismic Data Analysis",
+        desc: "Analyzed Apollo & Mars InSight seismic event data using Python and signal processing techniques.",
+        tech: ["Data Science", "Python", "Space"],
+        icon: "fa-satellite"
+      },
+      {
+        title: "ESP32 IoT Suite",
+        desc: "Smart desk clock, Spotify controller, and sensor-based display systems ecosystem.",
+        tech: ["IoT", "C++", "Firebase"],
+        icon: "fa-wifi"
+      },
+      {
+        title: "Hospital Delivery Bot",
+        desc: "Vision-based autonomous package handling robot prototype using ROS 2 and Raspberry Pi.",
+        tech: ["Robotics", "CV", "R-Pi"],
+        icon: "fa-robot"
+      },
+      {
+        title: "Autonomous Drone",
+        desc: "Custom quadcopter build with PID control implementation for stable autonomous flight.",
+        tech: ["Embedded", "Control Systems"],
+        icon: "fa-helicopter"
+      }
+    ];
+
+    // ================= POPULATE CONTENT =================
+    const expGrid = document.getElementById('experience-grid');
+    experiences.forEach(exp => {
+      expGrid.innerHTML += `
+                <div class="glass-panel p-6 rounded-xl hover-card relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                        <i class="fas ${exp.icon} text-6xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-light-accent dark:text-dark-accent mb-1">${exp.role}</h3>
+                    <h4 class="font-mono text-sm mb-4 text-gray-500">${exp.company} | ${exp.date}</h4>
+                    <p class="text-sm leading-relaxed">${exp.desc}</p>
+                </div>
+            `;
+    });
+
+    const projGrid = document.getElementById('projects-grid');
+    projects.forEach(proj => {
+      const tags = proj.tech.map(t => `<span class="text-xs font-mono bg-gray-200 dark:bg-white/10 px-2 py-1 rounded">${t}</span>`).join('');
+      projGrid.innerHTML += `
+                <div class="glass-panel p-6 rounded-xl hover-card flex flex-col h-full">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-3 bg-light-accent/10 dark:bg-dark-accent/10 rounded-lg text-light-accent dark:text-dark-accent">
+                            <i class="fas ${proj.icon} text-xl"></i>
+                        </div>
+                        <div class="flex gap-2">
+                            <i class="fas fa-external-link-alt text-gray-400 hover:text-white cursor-pointer"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 group-hover:text-light-accent dark:group-hover:text-dark-accent transition-colors">${proj.title}</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4 flex-grow">${proj.desc}</p>
+                    <div class="flex flex-wrap gap-2 mt-auto">
+                        ${tags}
+                    </div>
+                </div>
+            `;
+    });
+
+    // ================= THEME TOGGLE =================
+    const themeToggle = document.getElementById('theme-toggle');
+    const mobileThemeToggle = document.getElementById('mobile-theme-toggle');
+    const html = document.documentElement;
+
+    function setTheme(isDark) {
+      if (isDark) {
+        html.classList.add('dark');
+        html.classList.remove('light');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        html.classList.remove('dark');
+        html.classList.add('light');
+        localStorage.setItem('theme', 'light');
+      }
+    }
+
+    // Init Theme
+    if (localStorage.getItem('theme') === 'light') {
+      setTheme(false);
+    } else {
+      setTheme(true); // Default dark
+    }
+
+    [themeToggle, mobileThemeToggle].forEach(btn => {
+      btn.addEventListener('click', () => {
+        setTheme(!html.classList.contains('dark'));
+      });
+    });
+
+    // ================= MOBILE MENU =================
+    const menuBtn = document.getElementById('menu-btn');
+    const closeMenu = document.getElementById('close-menu');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    function toggleMenu() {
+      mobileMenu.classList.toggle('open');
+      document.body.classList.toggle('overflow-hidden');
+    }
+
+    menuBtn.addEventListener('click', toggleMenu);
+    closeMenu.addEventListener('click', toggleMenu);
+    mobileLinks.forEach(link => link.addEventListener('click', toggleMenu));
+
+    // ================= NAVBAR SCROLL =================
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        navbar.classList.add('glass-panel', 'shadow-lg');
+        navbar.classList.remove('py-4');
+        navbar.classList.add('py-2');
+      } else {
+        navbar.classList.remove('glass-panel', 'shadow-lg');
+        navbar.classList.remove('py-2');
+        navbar.classList.add('py-4');
+      }
+    });
+
+    // ================= GSAP ANIMATIONS =================
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Hero Text Reveal
+    gsap.from('.reveal-text', {
+      y: 50,
+      opacity: 0,
+      duration: 1,
+      stagger: 0.2,
+      ease: "power3.out",
+      delay: 0.5
+    });
+
+    // Section Titles
+    gsap.utils.toArray('.section-title').forEach(title => {
+      gsap.from(title, {
+        scrollTrigger: {
+          trigger: title,
+          start: "top 80%",
+        },
+        y: 30,
+        opacity: 0,
+        duration: 0.8,
+        ease: "power2.out"
+      });
+    });
+
+    // Cards Stagger
+    gsap.from('#experience-grid > div', {
+      scrollTrigger: {
+        trigger: '#experience-grid',
+        start: "top 80%",
+      },
+      y: 50,
+      opacity: 0,
+      duration: 0.8,
+      stagger: 0.2,
+      ease: "back.out(1.7)"
+    });
+
+    gsap.from('#projects-grid > div', {
+      scrollTrigger: {
+        trigger: '#projects-grid',
+        start: "top 80%",
+      },
+      y: 50,
+      opacity: 0,
+      duration: 0.8,
+      stagger: 0.1,
+      ease: "power2.out"
+    });
+
+    // ================= CANVAS MAGNETIC FIELD =================
+    const canvas = document.getElementById('canvas-container');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let particles = [];
+    let mouse = { x: -1000, y: -1000 };
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      initParticles();
+    }
+    window.addEventListener('resize', resize);
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.vx = (Math.random() - 0.5) * 1;
+        this.vy = (Math.random() - 0.5) * 1;
+        this.size = Math.random() * 2 + 0.5;
+        this.baseX = this.x;
+        this.baseY = this.y;
+        this.density = (Math.random() * 30) + 1;
+        this.color = '';
+      }
+
+      update() {
+        // Mouse interaction
+        let dx = mouse.x - this.x;
+        let dy = mouse.y - this.y;
+        let distance = Math.sqrt(dx * dx + dy * dy);
+        let forceDirectionX = dx / distance;
+        let forceDirectionY = dy / distance;
+
+        // Max distance for interaction
+        const maxDistance = 250;
+        let force = (maxDistance - distance) / maxDistance;
+
+        // Direction multiplier (attract vs repel)
+        // We want attraction for a "gravity" feel
+        const directionX = forceDirectionX * force * this.density;
+        const directionY = forceDirectionY * force * this.density;
+
+        if (distance < maxDistance) {
+          this.x += directionX;
+          this.y += directionY;
+        } else {
+          // Return to original drift if not affected
+          if (this.x !== this.baseX) {
+            let dx = this.x - this.baseX;
+            this.x -= dx / 20;
+          }
+          if (this.y !== this.baseY) {
+            let dy = this.y - this.baseY;
+            this.y -= dy / 20;
+          }
+        }
+
+        // Constant gentle drift
+        this.baseX += this.vx;
+        this.baseY += this.vy;
+
+        // Wrap around screen
+        if (this.baseX > width) { this.baseX = 0; this.x = 0; }
+        if (this.baseX < 0) { this.baseX = width; this.x = width; }
+        if (this.baseY > height) { this.baseY = 0; this.y = 0; }
+        if (this.baseY < 0) { this.baseY = height; this.y = height; }
+      }
+
+      draw() {
+        const isDark = html.classList.contains('dark');
+        // Neon Cyan for Dark, Deep Blue for Light
+        this.color = isDark ? `rgba(0, 242, 255, ${0.3 + Math.random() * 0.5})` : `rgba(0, 81, 255, ${0.3 + Math.random() * 0.5})`;
+
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function initParticles() {
+      particles = [];
+      // More particles for a denser field
+      const count = window.innerWidth < 768 ? 100 : 250;
+      for (let i = 0; i < count; i++) {
+        particles.push(new Particle());
+      }
+    }
+    resize(); // Init on load
+
+    function animate() {
+      // Trail effect
+      const isDark = html.classList.contains('dark');
+      ctx.fillStyle = isDark ? 'rgba(10, 10, 10, 0.1)' : 'rgba(243, 244, 246, 0.1)';
+      ctx.fillRect(0, 0, width, height);
+
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+  </script>
+</body>
+
+</html>
